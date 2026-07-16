@@ -11,6 +11,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use('/api/auth', require('./routes/AuthRoute'))
+app.use('/api/preferences', require('./routes/PrefrenceRoute'))
+app.use('/api/match', require('./routes/MatchingRoutes'))
+app.use('/api/points', require('./routes/Points'))
+
 app.get("/",(req,res)=>{
     res.json({message:"Welcome to the backend of Cinepal"})
 })
