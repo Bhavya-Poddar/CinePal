@@ -1,10 +1,10 @@
 const express = require("express");
-const dotnev= require("dotenv");
+const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
 
-dotnev.config();
+dotenv.config();
 
 const app = express();
 
