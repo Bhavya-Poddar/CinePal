@@ -30,3 +30,4 @@ export async function discoverMoviesByGenre(genreId) {
 
   return data.results;
 }
+//hello i am here yeyeyeyeyey

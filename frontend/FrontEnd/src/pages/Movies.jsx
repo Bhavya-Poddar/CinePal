@@ -33,7 +33,7 @@ export default function Movies() {
             movies,
           });
         } catch (err) {
-          console.error(`Error loading ${genre} movies`, err);
+          console.error(`Error is  loading ${genre} movies`, err);
         }
       }
 
