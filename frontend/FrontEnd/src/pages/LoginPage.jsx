@@ -15,6 +15,9 @@ const Login = () => {
     password: "",
   });
 
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -22,35 +25,36 @@ const Login = () => {
     });
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    const data = await loginUser(formData);
+    try {
+      const data = await loginUser(formData);
 
-    // Save JWT
-    localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data.token);
 
-    // If onboarding is already completed, go to Home
-    if (
-      data.user.favouriteGenres?.length > 0 &&
-      data.user.favouriteMovies?.length > 0 &&
-      data.user.favouriteActors?.length > 0
-    ) {
-      navigate("/main");
-    } else {
-      // New user or onboarding not completed
-      navigate("/genres");
+      setMessage("Login Successful!");
+      setMessageType("success");
+
+      setTimeout(() => {
+        if (
+          data.user.favouriteGenres?.length > 0 &&
+          data.user.favouriteMovies?.length > 0 &&
+          data.user.favouriteActors?.length > 0
+        ) {
+          navigate("/main");
+        } else {
+          navigate("/genres");
+        }
+      }, 1000);
+    } catch (error) {
+      setMessage(error.response?.data?.message || "Login Failed");
+      setMessageType("error");
     }
-
-  } catch (error) {
-    alert(error.response?.data?.message || "Login Failed");
-  }
-};
+  };
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-black">
-
       {/* curtain background image */}
       <img
         src={bg}
@@ -58,7 +62,7 @@ const handleSubmit = async (e) => {
         className="absolute inset-0 h-full w-full object-cover opacity-80"
       />
 
-      {/* dark overlay so form stays readable */}
+      {/* dark overlay */}
       <div className="absolute inset-0 bg-black/50" />
 
       {/* dot grid */}
@@ -67,7 +71,6 @@ const handleSubmit = async (e) => {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.05),transparent_65%)]" />
 
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[620px] flex-col items-center justify-center px-8 py-12">
-
         <img
           src={Batman}
           alt="Batman"
@@ -75,6 +78,17 @@ const handleSubmit = async (e) => {
         />
 
         <div className="w-full rounded-[32px] border border-white/10 bg-white/80 p-10 shadow-2xl backdrop-blur-md">
+          {message && (
+            <div
+              className={`mb-6 rounded-lg p-3 text-center font-medium ${
+                messageType === "success"
+                  ? "bg-green-600 text-white"
+                  : "bg-red-600 text-white"
+              }`}
+            >
+              {message}
+            </div>
+          )}
 
           <p className="mb-3 text-center text-[11px] font-bold tracking-[0.4em] text-[#9c3025]">
             MEMBER ACCESS
@@ -89,7 +103,6 @@ const handleSubmit = async (e) => {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-7">
-
             <Form
               label="EMAIL"
               type="email"
@@ -117,7 +130,6 @@ const handleSubmit = async (e) => {
             <AuthButton>
               ENTER THE CINEMA →
             </AuthButton>
-
           </form>
 
           <div className="my-8 flex items-center gap-5">
@@ -132,10 +144,7 @@ const handleSubmit = async (e) => {
             type="button"
             className="flex w-full items-center justify-center gap-4 rounded-xl border border-black/15 bg-white py-5 text-sm font-bold tracking-[0.22em] transition duration-300 hover:-translate-y-1 hover:bg-[#f4f1eb] hover:shadow-xl"
           >
-            <span className="text-lg font-normal">
-              G
-            </span>
-
+            <span className="text-lg font-normal">G</span>
             CONTINUE WITH GOOGLE
           </button>
 
@@ -148,11 +157,8 @@ const handleSubmit = async (e) => {
               Create your profile →
             </Link>
           </p>
-
         </div>
-
       </div>
-
     </section>
   );
 };

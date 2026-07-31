@@ -1,23 +1,26 @@
 const express = require("express");
 const router = express.Router();
-
-const auth = require("../middleware/AuthMiddleware");
-
+const protect = require("../middleware/authMiddleware");
 const {
-  createPost,
   getPosts,
+  getTrendingPosts,
+  createPost,
+  editPost,
+  deletePost,
   likePost,
   addComment,
+  deleteComment,
+  getUserPosts,
 } = require("../controller/postController");
-
-// Create a post
-router.post("/", auth, createPost);
-
-// Get all posts
-router.get("/", auth, getPosts);
-
-// Like / Unlike a post
-router.put("/like/:id", auth, likePost);
-router.post("/comment/:id", auth, addComment);
-
+ 
+router.get("/", protect, getPosts);
+router.get("/trending", protect, getTrendingPosts);
+router.get("/user/:userId", protect, getUserPosts);
+router.post("/", protect, createPost);
+router.put("/:id", protect, editPost);
+router.delete("/:id", protect, deletePost);
+router.put("/like/:id", protect, likePost);
+router.post("/comment/:id", protect, addComment);
+router.delete("/:postId/comment/:commentId", protect, deleteComment);
+ 
 module.exports = router;

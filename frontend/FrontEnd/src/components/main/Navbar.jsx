@@ -1,89 +1,110 @@
-import { useNavigate } from "react-router-dom";
-import {
-  User,
-  LogOut,
-  Search,
-  Bookmark,
-  Users,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { getUnreadCount } from "../../services/communityService";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const [unread, setUnread] = useState(0);
+
+  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+
+  useEffect(() => {
+    const fetchUnread = async () => {
+      try {
+        const res = await getUnreadCount();
+
+        setUnread(
+          res?.data?.count ??
+          res?.count ??
+          0
+        );
+      } catch {
+        setUnread(0);
+      }
+    };
+
+    fetchUnread();
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    navigate("/login");
+    localStorage.removeItem("user");
+    navigate("/login", { replace: true });
   };
 
+  const links = [
+    { to: "/main", label: "Home" },
+    { to: "/community", label: "Community" },
+    { to: "/watchlist", label: "Watchlist" },
+  ];
+
+  const isActive = (path) => location.pathname === path;
+
   return (
-    <header className="fixed top-0 left-0 z-50 w-full">
-      <div className="mx-auto flex max-w-7xl items-center justify-between border-b border-white/10 bg-black/30 px-8 py-5 backdrop-blur-xl">
+    <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-black/60 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+
         {/* Logo */}
-        <div
-          onClick={() => navigate("/main")}
-          className="cursor-pointer"
+        <Link
+          to="/main"
+          className="text-2xl font-bold text-white"
         >
-          <h1 className="font-serif text-4xl font-black uppercase tracking-tight text-[#9c3025]">
-            CINEPAL
-          </h1>
-        </div>
+          🎬 CinePal
+        </Link>
 
         {/* Navigation */}
-        <nav className="hidden items-center gap-10 md:flex">
-          <button
-            onClick={() => navigate("/main")}
-            className="font-medium text-white transition hover:text-[#9c3025]"
-          >
-            Main
-          </button>
-
-            <button
-        onClick={() => navigate("/community")}
-        className="rounded-full p-2 text-white hover:bg-white/10"
-        >
-        <Users size={22} />
-        </button>
-
-          <button
-            className="font-medium text-white/70 transition hover:text-[#9c3025]"
-          >
-            Discover
-          </button>
-
-          <button
-            className="font-medium text-white/70 transition hover:text-[#9c3025]"
-          >
-            Matches
-          </button>
-
-          <button
-            onClick={() => navigate("/watchlist")}
-            className="flex items-center gap-2 font-medium text-white/70 transition hover:text-[#9c3025]"
-          >
-            <Bookmark size={18} />
-            Watchlist
-          </button>
-        </nav>
+        <div className="flex items-center gap-2">
+          {links.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`rounded-xl px-4 py-2 transition ${
+                isActive(link.to)
+                  ? "bg-[#9c3025] text-white"
+                  : "text-gray-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
 
         {/* Right Side */}
-        <div className="flex items-center gap-4">
-          <button onClick={() => navigate("/search")} className="rounded-full p-2 text-white transition hover:bg-white/10">
-            <Search size={20} />
-          </button>
+        <div className="flex items-center gap-3">
 
-          <button  onClick={() => navigate("/profile")} className="rounded-full p-2 text-white transition hover:bg-white/10">
-            <User size={20} />
-          </button>
+          {/* Notifications */}
+          <Link
+            to="/notifications"
+            className="relative rounded-full p-2 text-xl transition hover:bg-white/10"
+          >
+            🔔
+            {unread > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] text-white">
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
+          </Link>
 
+          {/* Profile */}
+              <Link
+            to="/profile"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#9c3025] font-bold text-white transition hover:bg-[#84281e]"
+            >
+            {currentUser?.name?.charAt(0)?.toUpperCase() || "U"}
+            </Link>
+
+          {/* Logout */}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 rounded-xl bg-[#9c3025] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#84281e]"
+            className="rounded-xl border border-white/10 px-4 py-2 text-white transition hover:bg-white/10"
           >
-            <LogOut size={18} />
             Logout
           </button>
+
         </div>
       </div>
-    </header>
+    </nav>
   );
 }

@@ -1,6 +1,7 @@
 import axios from "axios";
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
+console.log(import.meta.env.VITE_TMDB_API_KEY);
 
 export async function getTrendingMovies() {
   const { data } = await axios.get(

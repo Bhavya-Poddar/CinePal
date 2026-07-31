@@ -14,6 +14,9 @@ import Watchlist from "./pages/Watchlist";
 import SearchPage from "./pages/SearchPage";
 import Profile from "./pages/Profile";
 import Community from "./pages/Community";
+import UserProfile from "./pages/UserProfile";
+import Notifications from "./pages/Notifications";
+import Chat from "./pages/Chat"
 function App() {
   return (
     <Routes>
@@ -32,6 +35,9 @@ function App() {
       <Route path="/search" element={<SearchPage />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/community" element={<Community />} />
+      <Route path="/profile/:userId"element={<UserProfile />}/>
+<Route path="/notifications"element={<Notifications />}/>
+<Route path="/chat" element={<Chat />} />
     </Routes>
   );
 }

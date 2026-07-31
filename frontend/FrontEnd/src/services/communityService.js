@@ -1,55 +1,37 @@
 import axios from "axios";
 
-const API = "http://localhost:5000/api/posts";
+// Create axios instance with base URL and auth token
+const API = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+});
 
-function getToken() {
-  return localStorage.getItem("token");
-}
+// Attach token to every request automatically
+API.interceptors.request.use((req) => {
+  const token = localStorage.getItem("token");
+  if (token) req.headers.Authorization = `Bearer ${token}`;
+  return req;
+});
 
-export async function getPosts() {
-  const { data } = await axios.get(API, {
-    headers: {
-      Authorization: `Bearer ${getToken()}`,
-    },
-  });
+// Posts
+export const getPosts = () => API.get("/posts");
+export const getTrendingPosts = () => API.get("/posts/trending");
+export const getUserPosts = (userId) => API.get(`/posts/user/${userId}`);
+export const createPost = (data) => API.post("/posts", data);
+export const editPost = (id, data) => API.put(`/posts/${id}`, data);
+export const deletePost = (id) => API.delete(`/posts/${id}`);
+export const likePost = (id) => API.put(`/posts/like/${id}`);
+export const addComment = (id, text) => API.post(`/posts/comment/${id}`, { text });
+export const deleteComment = (postId, commentId) =>
+  API.delete(`/posts/${postId}/comment/${commentId}`);
 
-  return data;
-}
+// Follow
+export const getUserProfile = (userId) => API.get(`/users/profile/${userId}`);
+export const followUser = (userId) => API.post(`/users/follow/${userId}`);
+export const unfollowUser = (userId) => API.post(`/users/unfollow/${userId}`);
+export const getFollowers = (userId) => API.get(`/users/followers/${userId}`);
 
-export async function createPost(post) {
-  const { data } = await axios.post(API, post, {
-    headers: {
-      Authorization: `Bearer ${getToken()}`,
-    },
-  });
-
-  return data;
-}
-
-export async function likePost(postId) {
-  const { data } = await axios.put(
-    `${API}/like/${postId}`,
-    {},
-    {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-      },
-    }
-  );
-
-  return data;
-}
-
-export async function addComment(postId, text) {
-  const { data } = await axios.post(
-    `${API}/comment/${postId}`,
-    { text },
-    {
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-      },
-    }
-  );
-
-  return data;
-}
+// Notifications
+export const getNotifications = () => API.get("/notifications");
+export const getUnreadCount = () => API.get("/notifications/unread-count");
+export const markAllRead = () => API.put("/notifications/mark-all-read");
+export const markRead = (id) => API.put(`/notifications/${id}/read`);

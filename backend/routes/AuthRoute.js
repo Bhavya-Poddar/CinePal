@@ -9,7 +9,6 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email, password, age, gender } = req.body;
 
-    // Check if email already exists
     const exists = await User.findOne({ email });
     if (exists) {
       return res.status(400).json({
@@ -33,7 +32,6 @@ router.post('/register', async (req, res) => {
       { expiresIn: '7d' }
     );
 
-    // Remove password before sending response
     const safeUser = await User.findById(user._id).select('-password');
 
     res.status(201).json({
@@ -50,10 +48,8 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-
     const { email, password } = req.body;
 
-    // Find user
     const user = await User.findOne({ email });
 
     if (!user) {
@@ -63,18 +59,19 @@ router.post('/login', async (req, res) => {
     }
 
     const match = await bcrypt.compare(password, user.password);
+
     if (!match) {
       return res.status(400).json({
         message: 'Wrong password'
       });
     }
+
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
-    // Remove password before sending response
     const safeUser = await User.findById(user._id).select('-password');
 
     res.json({
@@ -88,6 +85,7 @@ router.post('/login', async (req, res) => {
     });
   }
 });
+
 router.get('/me', protect, (req, res) => {
   res.json(req.user);
 });
@@ -120,6 +118,7 @@ router.post("/save", protect, async (req, res) => {
       message: "Preferences saved successfully",
       user,
     });
+
   } catch (err) {
     res.status(500).json({
       message: err.message,
@@ -127,13 +126,15 @@ router.post("/save", protect, async (req, res) => {
   }
 });
 
-module.exports = router;
-
 router.post("/watchlist/add", protect, async (req, res) => {
   try {
     const { movieId } = req.body;
 
     const user = await User.findById(req.user._id);
+
+    if (!user.watchlist) {
+      user.watchlist = [];
+    }
 
     if (!user.watchlist.includes(movieId)) {
       user.watchlist.push(movieId);
@@ -144,9 +145,12 @@ router.post("/watchlist/add", protect, async (req, res) => {
       success: true,
       watchlist: user.watchlist,
     });
+
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server Error" });
+    res.status(500).json({
+      message: err.message
+    });
   }
 });
 
@@ -155,6 +159,10 @@ router.post("/watchlist/remove", protect, async (req, res) => {
     const { movieId } = req.body;
 
     const user = await User.findById(req.user._id);
+
+    if (!user.watchlist) {
+      user.watchlist = [];
+    }
 
     user.watchlist = user.watchlist.filter(
       (id) => id !== movieId
@@ -166,9 +174,12 @@ router.post("/watchlist/remove", protect, async (req, res) => {
       success: true,
       watchlist: user.watchlist,
     });
+
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server Error" });
+    res.status(500).json({
+      message: err.message
+    });
   }
 });
 
@@ -176,9 +187,19 @@ router.get("/watchlist", protect, async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
 
+    if (!user.watchlist) {
+      user.watchlist = [];
+      await user.save();
+    }
+
     res.json(user.watchlist);
+
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server Error" });
+    res.status(500).json({
+      message: err.message
+    });
   }
 });
+
+module.exports = router;

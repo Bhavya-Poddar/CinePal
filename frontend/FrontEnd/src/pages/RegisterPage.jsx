@@ -17,7 +17,8 @@ const Register = () => {
     gender: "",
     password: "",
   });
-
+const [message, setMessage] = useState("");
+const [messageType, setMessageType] = useState("");
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -28,22 +29,38 @@ const Register = () => {
  const handleSubmit = async (e) => {
   e.preventDefault();
 
-  try {
-    const data = await registerUser(formData);
+try {
+  const data = await registerUser(formData);
 
-    localStorage.setItem("token", data.token);
+  localStorage.setItem("token", data.token);
 
-    alert("Registration Successful!");
+  setMessage("Registration Successful!");
+  setMessageType("success");
 
+  setTimeout(() => {
     navigate("/genres");
-  } catch (error) {
-    alert(error.response?.data?.message || "Registration Failed");
-  }
-};
+  }, 1500);
 
+} catch (error) {
+  setMessage(error.response?.data?.message || "Registration Failed");
+  setMessageType("error");
+}
+}
   return (
     <section className="relative min-h-screen overflow-hidden bg-black">
-
+   
+   {message && (
+  <div
+    className={`mb-4 rounded-lg p-3 text-center font-medium ${
+      messageType === "success"
+        ? "bg-green-600 text-white"
+        : "bg-red-600 text-white"
+    }`}
+  >
+    {message}
+  </div>
+)}
+   
       {/* curtain background image */}
       <img
         src={bg}

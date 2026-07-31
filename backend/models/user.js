@@ -1,58 +1,31 @@
 const mongoose = require("mongoose");
-const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
 
-  age: { type: Number, required: true },
-  gender: { type: String, enum: ["male", "female", "other"] },
-
-  favouriteMovies: {
-    type: [String],
-    default: [],
-  },
-
-  favouriteGenres: {
-    type: [String],
-    default: [],
-  },
-
-  favouriteActors: {
-    type: [String],
-    default: [],
-  },
-
-  country: {
-    type: String,
-    default: "",
-  },
-
-  language: {
-    type: String,
-    default: "",
-  },
-
-  phoneNumber: {
-    type: String,
-    default: "",
-  },
-
-  points: {
-    type: Number,
-    default: 0,
-  },
-  
-  watchlist: [
+const userSchema = new mongoose.Schema(
   {
-    type: String,
-    default: [],
-  },
-],
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    age: { type: Number },
+    gender: { type: String, enum: ["male", "female", "other"] },
+    avatar: { type: String, default: "" },
 
-  isMatched: {
-    type: Boolean,
-    default: false,
-  }
-}, { timestamps: true });
+    favouriteMovies: [String],
+    favouriteGenres: [String],
+    favouriteActors: [String],
+
+    // ADD THIS
+    watchlist: {
+      type: [String],
+      default: [],
+    },
+
+    points: { type: Number, default: 0 },
+    isMatched: { type: Boolean, default: false },
+
+    followers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    following: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  },
+  { timestamps: true }
+);
 
 module.exports = mongoose.model("User", userSchema);
