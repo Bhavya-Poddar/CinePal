@@ -1,12 +1,25 @@
 const mongoose = require("mongoose");
 
+const commentSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  text: { type: String, required: true, maxlength: 2000 },
+  parentComment: { type: mongoose.Schema.Types.ObjectId, default: null },
+  isSpoiler: { type: Boolean, default: false },
+  likes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  createdAt: { type: Date, default: Date.now },
+}, { timestamps: false });
+
 const postSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      maxlength: 5000,
     },
+    community: { type: mongoose.Schema.Types.ObjectId, ref: "MovieCommunity", default: null, index: true },
+    postType: { type: String, enum: ["discussion", "question", "theory", "review", "scene"], default: "discussion" },
+    isSpoiler: { type: Boolean, default: false },
     text: {
       type: String,
       required: true,
@@ -29,23 +42,7 @@ const postSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
-    comments: [
-      {
-        _id: {
-          type: mongoose.Schema.Types.ObjectId,
-          default: () => new mongoose.Types.ObjectId(),
-        },
-        user: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "User",
-        },
-        text: String,
-        createdAt: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
+    comments: [commentSchema],
   },
   { timestamps: true }
 );

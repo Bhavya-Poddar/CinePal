@@ -14,7 +14,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["like", "comment", "follow"],
+      enum: ["like", "comment", "reply", "follow", "friend_request", "friend_accepted", "message", "community", "match", "mention", "movie_recommendation", "recommendation_liked", "points", "shop_purchase"],
       required: true,
     },
     post: {
@@ -30,8 +30,19 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    targetUrl: { type: String, default: "", maxlength: 300 },
+    entityType: { type: String, default: "", maxlength: 40 },
+    entityId: { type: String, default: "", maxlength: 80 },
+    dedupeKey: { type: String, default: "", maxlength: 200 },
+    groupCount: { type: Number, default: 1, min: 1 },
+    dismissedAt: { type: Date, default: null },
   },
   { timestamps: true }
+);
+
+notificationSchema.index(
+  { recipient: 1, dedupeKey: 1 },
+  { unique: true, partialFilterExpression: { dedupeKey: { $type: "string", $gt: "" }, dismissedAt: null } }
 );
 
 module.exports = mongoose.model("Notification", notificationSchema);

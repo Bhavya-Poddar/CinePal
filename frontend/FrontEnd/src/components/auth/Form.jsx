@@ -10,7 +10,7 @@ const Form = ({
     <div className="flex flex-col gap-2">
       <label
         htmlFor={name}
-        className="text-[11px] font-bold tracking-[0.18em] text-neutral-800"
+        className="text-[11px] font-bold tracking-[0.18em] text-[#c8c6d2]"
       >
         {label}
       </label>
@@ -24,16 +24,16 @@ const Form = ({
         onChange={onChange}
         className="
           w-full
-          border border-black/20
-          bg-white/25
+          rounded-xl border border-white/10
+          bg-black/25
           px-4 py-3.5
-          text-sm text-neutral-900
+          text-sm text-white
           outline-none
           backdrop-blur-sm
           transition
-          placeholder:text-neutral-500
-          focus:border-black/60
-          focus:bg-white/45
+          placeholder:text-[#777687]
+          focus:border-violet-300/60
+          focus:bg-white/[.06]
         "
       />
     </div>

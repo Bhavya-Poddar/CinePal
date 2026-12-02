@@ -13,7 +13,7 @@ const Pass = ({
 
       <label
         htmlFor={name}
-        className="text-[11px] font-bold tracking-[0.18em] text-neutral-800"
+        className="text-[11px] font-bold tracking-[0.18em] text-[#c8c6d2]"
       >
         {label}
       </label>
@@ -29,18 +29,18 @@ const Pass = ({
           placeholder="••••••••••"
           className="
             w-full
-            border border-black/20
-            bg-white/25
+            rounded-xl border border-white/10
+            bg-black/25
             px-4 py-3.5
             pr-12
             text-sm
-            text-neutral-900
+            text-white
             outline-none
             backdrop-blur-sm
             transition
-            placeholder:text-neutral-500
-            focus:border-black/60
-            focus:bg-white/45
+            placeholder:text-[#777687]
+            focus:border-violet-300/60
+            focus:bg-white/[.06]
           "
         />
 
@@ -53,8 +53,8 @@ const Pass = ({
             top-1/2
             -translate-y-1/2
             text-lg
-            text-neutral-500
-            hover:text-black
+            text-[#9998a8]
+            hover:text-white
           "
         >
           {showPassword ? "◉" : "◎"}

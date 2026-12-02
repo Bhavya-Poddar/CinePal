@@ -17,12 +17,23 @@ import Community from "./pages/Community";
 import UserProfile from "./pages/UserProfile";
 import Notifications from "./pages/Notifications";
 import Chat from "./pages/Chat"
+import Friends from "./pages/Friends";
+import MovieCommunity from "./pages/MovieCommunity";
+import Onboarding from "./pages/Onboarding";
+import CinePalMatch from "./pages/CinePalMatch";
+import Recommendations from "./pages/Recommendations";
+import RewardsShop from "./pages/RewardsShop";
+import RealtimeBridge from "./components/RealtimeBridge";
+
 function App() {
   return (
+    <>
+    <RealtimeBridge />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/genres" element={<Genres />} />
       <Route path="/movies" element={<Movies />} />
       <Route path="/actors" element={<ActorPreference />} />
@@ -35,10 +46,18 @@ function App() {
       <Route path="/search" element={<SearchPage />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/community" element={<Community />} />
+      <Route path="/community/:movieId" element={<MovieCommunity />} />
       <Route path="/profile/:userId"element={<UserProfile />}/>
 <Route path="/notifications"element={<Notifications />}/>
 <Route path="/chat" element={<Chat />} />
+      <Route path="/chat/:conversationId" element={<Chat />} />
+      <Route path="/friends" element={<Friends />} />
+      <Route path="/match" element={<CinePalMatch />} />
+      <Route path="/recommendations" element={<Recommendations />} />
+      <Route path="/shop" element={<RewardsShop />} />
+
     </Routes>
+    </>
   );
 }
 

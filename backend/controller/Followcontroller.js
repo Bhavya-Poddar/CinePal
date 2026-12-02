@@ -1,5 +1,6 @@
-const User = require("../models/User");
+const User = require("../models/user");
 const Notification = require("../models/Notification");
+const { createNotification } = require("../services/notifications");
  
 // FOLLOW user
 const followUser = async (req, res) => {
@@ -21,11 +22,14 @@ const followUser = async (req, res) => {
     await currentUser.save();
     await userToFollow.save();
  
-    await Notification.create({
+    await createNotification({
+      io: req.app.get("io"),
       recipient: userToFollow._id,
       sender: req.user._id,
       type: "follow",
       message: `${req.user.name} started following you`,
+      targetUrl: `/profile/${req.user._id}`,
+      entityType: "user", entityId: String(req.user._id), dedupeKey: `follow:${req.user._id}:${userToFollow._id}`,
     });
  
     res.json({ message: "Followed successfully" });
@@ -76,9 +80,9 @@ const getFollowers = async (req, res) => {
 const getUserProfile = async (req, res) => {
   try {
     const user = await User.findById(req.params.id)
-      .select("-password")
-      .populate("followers", "name avatar")
-      .populate("following", "name avatar");
+      .select("name username avatar bio coverImage createdAt favouriteGenres favouriteMovies followers following")
+      .populate("followers", "name username avatar")
+      .populate("following", "name username avatar");
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json(user);
   } catch (err) {

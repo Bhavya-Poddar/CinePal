@@ -7,7 +7,12 @@ import {
   unfollowUser,
   likePost,
 } from "../services/communityService";
+import { acceptFriendRequest, cancelFriendRequest, getFriendProfile, getFriendRequests, rejectFriendRequest, removeFriend, sendFriendRequest } from "../services/friendService";
+import { startConversation } from "../services/messageService";
 import bg from "../assets/cinepal.jpg";
+import { avatarUrl } from "../utils/avatarUrl";
+import { getAuthItem } from "../utils/authStorage";
+import Navbar from "../components/main/Navbar";
 
 function timeAgo(date) {
   const diff = (Date.now() - new Date(date)) / 1000;
@@ -17,14 +22,20 @@ function timeAgo(date) {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
+function movieTitle(value) {
+  if (typeof value !== "string" || !value.startsWith("{")) return value;
+  try { return JSON.parse(value)?.title || value; }
+  catch (error) { console.warn("Ignoring malformed favorite movie data", error); return value; }
+}
+
 function Avatar({ name, avatar, size = "h-20 w-20" }) {
   if (avatar)
     return (
-      <img src={avatar} alt={name} className={`${size} rounded-full object-cover ring-4 ring-[#9c3025]/40`} />
+      <img src={avatarUrl(avatar)} alt={name} className={`${size} rounded-full object-cover ring-4 ring-violet-300/35`} />
     );
   return (
     <div
-      className={`${size} flex items-center justify-center rounded-full bg-[#9c3025] text-3xl font-bold text-white ring-4 ring-[#9c3025]/40`}
+      className={`${size} flex items-center justify-center rounded-full bg-violet-300/20 text-3xl font-bold text-violet-100 ring-4 ring-violet-300/25`}
     >
       {name?.[0]?.toUpperCase()}
     </div>
@@ -40,20 +51,24 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true);
   const [following, setFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
+  const [friendInfo, setFriendInfo] = useState(null);
+  const [friendLoading, setFriendLoading] = useState(false);
 
-  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const currentUser = JSON.parse(getAuthItem("user") || "{}");
   const isOwnProfile = currentUser._id === userId;
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       try {
-        const [profileRes, postsRes] = await Promise.all([
+        const [profileRes, postsRes, friendRes] = await Promise.all([
           getUserProfile(userId),
           getUserPosts(userId),
+          getFriendProfile(userId),
         ]);
         setProfile(profileRes.data);
         setPosts(postsRes.data);
+        setFriendInfo(friendRes.data);
         setFollowing(
           profileRes.data.followers?.some((f) => f._id === currentUser._id)
         );
@@ -64,7 +79,7 @@ export default function UserProfile() {
       }
     };
     load();
-  }, [userId]);
+  }, [userId, currentUser._id]);
 
   const handleFollow = async () => {
     setFollowLoading(true);
@@ -90,6 +105,42 @@ export default function UserProfile() {
     }
   };
 
+  const handleFriendAction = async () => {
+    if (!friendInfo) return;
+    if (friendInfo.friendship === "friends") {
+      const ok = window.confirm("Remove this person from your friends?");
+      if (!ok) return;
+    }
+    setFriendLoading(true);
+    try {
+      if (friendInfo.friendship === "friends") await removeFriend(userId);
+      else if (friendInfo.friendship === "outgoing") {
+        const { data } = await getFriendRequests("outgoing");
+        const request = data.find((item) => String(item.recipient?._id) === String(userId));
+        if (request) await cancelFriendRequest(request._id);
+      } else if (friendInfo.friendship === "incoming") {
+        const { data } = await getFriendRequests("incoming");
+        const request = data.find((item) => String(item.requester?._id) === String(userId));
+        if (request) await acceptFriendRequest(request._id);
+      } else await sendFriendRequest(userId);
+      const { data } = await getFriendProfile(userId);
+      setFriendInfo(data);
+    } catch (err) { console.error(err); }
+    finally { setFriendLoading(false); }
+  };
+
+  const declineFriendRequest = async () => {
+    setFriendLoading(true);
+    try {
+      const { data } = await getFriendRequests("incoming");
+      const request = data.find((item) => String(item.requester?._id) === String(userId));
+      if (request) await rejectFriendRequest(request._id);
+      const profileData = await getFriendProfile(userId);
+      setFriendInfo(profileData.data);
+    } catch (err) { console.error(err); }
+    finally { setFriendLoading(false); }
+  };
+
   const handleLike = async (id) => {
     try {
       const res = await likePost(id);
@@ -104,7 +155,7 @@ export default function UserProfile() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-black">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-[#9c3025]" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-violet-300" />
       </div>
     );
   }
@@ -119,14 +170,11 @@ export default function UserProfile() {
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-black">
-      <img
-        src={bg}
-        alt="bg"
-        className="fixed inset-0 h-full w-full object-cover opacity-60"
-      />
-      <div className="fixed inset-0 bg-black/60" />
+      <img src={bg} alt="" className="fixed inset-0 h-full w-full object-cover opacity-20" />
+      <div className="fixed inset-0 bg-[#09090d]/85" />
+      <Navbar />
 
-      <div className="relative mx-auto max-w-2xl px-4 py-10">
+      <div className="relative mx-auto max-w-4xl px-4 pb-12 pt-24">
 
         {/* Back */}
         <button
@@ -137,12 +185,15 @@ export default function UserProfile() {
         </button>
 
         {/* Profile Card */}
-        <div className="rounded-[28px] border border-white/10 bg-white/10 p-8 text-center backdrop-blur-md">
-
-          <Avatar name={profile.name} avatar={profile.avatar} />
-
+        <div className="overflow-hidden rounded-[28px] border border-white/[.08] bg-[#111117]">
+          <div className="relative h-36 sm:h-52">{profile.coverImage ? <img src={profile.coverImage} alt="" className="h-full w-full object-cover"/> : <div className="h-full bg-[radial-gradient(ellipse_at_70%_15%,rgba(129,140,248,.28),transparent_42%),linear-gradient(120deg,#16151f,#25203b_55%,#111117)]"/>}<div className="absolute inset-0 bg-gradient-to-t from-[#111117] to-transparent"/></div>
+          <div className="px-5 pb-6 text-center sm:px-8">
+          <div className="-mt-12 flex justify-center"><Avatar name={profile.name} avatar={profile.avatar} /></div>
           <h1 className="mt-4 text-2xl font-bold text-white">{profile.name}</h1>
-          <p className="mt-1 text-sm text-white/40">{profile.email}</p>
+          <p className="mt-1 text-sm text-violet-200">@{profile.username || "cinephile"}</p>
+          {profile.bio&&<p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#b7b5c2]">{profile.bio}</p>}
+          <p className="mt-2 text-[11px] text-[#777687]">{profile.createdAt?`CinePal member since ${new Intl.DateTimeFormat(undefined,{month:"long",year:"numeric"}).format(new Date(profile.createdAt))}`:"CinePal member"}</p>
+          {isOwnProfile&&<button onClick={()=>navigate("/profile")} className="mt-4 rounded-xl border border-white/10 bg-white/[.04] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[.08]">Edit profile</button>}
 
           {/* Stats */}
           <div className="mt-6 grid grid-cols-4 gap-3">
@@ -169,13 +220,26 @@ export default function UserProfile() {
               disabled={followLoading}
               className={`mt-6 w-full rounded-2xl py-3 text-sm font-bold transition ${
                 following
-                  ? "border border-white/20 text-white/60 hover:border-red-500/40 hover:text-red-400"
-                  : "bg-[#9c3025] text-white hover:bg-[#84281e]"
+                  ? "border border-white/20 text-white/60 hover:border-rose-300/40 hover:text-rose-200"
+                  : "bg-violet-300 text-[#17121f] hover:bg-violet-200"
               }`}
             >
               {followLoading ? "..." : following ? "Unfollow" : "Follow"}
             </button>
           )}
+
+          {!isOwnProfile && friendInfo && <div className="mt-3 flex gap-2">
+            {friendInfo.friendship === "friends" ? <>
+              <button onClick={async () => { try { const { data } = await startConversation(userId); navigate(`/chat/${data._id}`); } catch (err) { console.error(err); } }} className="flex-1 rounded-xl bg-violet-300/15 py-3 text-sm font-bold text-violet-100 transition hover:bg-violet-300/25">Message</button>
+              <button onClick={() => navigate(`/recommendations?to=${userId}`)} className="flex-1 rounded-xl border border-violet-200/10 bg-white/[.035] py-3 text-sm font-semibold text-[#d4d2dc] transition hover:bg-violet-300/[.08] hover:text-violet-100">Suggest movie</button>
+              <button disabled={friendLoading} onClick={handleFriendAction} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-[#aaa8b8] hover:bg-white/[.06]">Remove friend</button>
+            </> : friendInfo.friendship === "incoming" ? <>
+              <button disabled={friendLoading} onClick={handleFriendAction} className="flex-1 rounded-xl bg-violet-300/15 py-3 text-sm font-bold text-violet-100 hover:bg-violet-300/25">Accept request</button>
+              <button disabled={friendLoading} onClick={declineFriendRequest} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-[#aaa8b8] hover:bg-white/[.06]">Decline</button>
+            </> : <button disabled={friendLoading} onClick={handleFriendAction} className="w-full rounded-xl border border-violet-300/20 bg-violet-300/10 py-3 text-sm font-bold text-violet-100 transition hover:bg-violet-300/20">{friendLoading ? "Updating…" : friendInfo.friendship === "outgoing" ? "Cancel friend request" : "Add friend"}</button>}
+          </div>}
+
+          {!isOwnProfile && friendInfo?.mutualFriends?.length > 0 && <div className="mt-4 text-left"><p className="mb-2 text-xs font-semibold text-[#9998a8]">{friendInfo.mutualFriends.length} mutual {friendInfo.mutualFriends.length === 1 ? "friend" : "friends"}</p><div className="flex flex-wrap gap-2">{friendInfo.mutualFriends.slice(0, 5).map((mutual) => <span key={mutual._id} className="rounded-full border border-white/[.08] bg-white/[.04] px-2.5 py-1 text-[11px] text-[#c6c4d0]">{mutual.name}</span>)}</div></div>}
 
           {/* Genres */}
           {profile.favouriteGenres?.length > 0 && (
@@ -183,13 +247,15 @@ export default function UserProfile() {
               {profile.favouriteGenres.map((g) => (
                 <span
                   key={g}
-                  className="rounded-full border border-[#9c3025]/30 bg-[#9c3025]/10 px-3 py-1 text-xs font-semibold text-[#9c3025]"
+                  className="rounded-full border border-violet-300/20 bg-violet-300/[.08] px-3 py-1 text-xs font-semibold text-violet-100"
                 >
                   {g}
                 </span>
               ))}
             </div>
           )}
+          {Array.isArray(profile.favouriteMovies) && profile.favouriteMovies.length > 0 && <div className="mt-6 text-left"><h2 className="mb-3 text-sm font-semibold text-white">Favorite movies</h2><div className="flex flex-wrap gap-2">{profile.favouriteMovies.slice(0,8).map((movie,index)=><span key={`${index}-${String(movie)}`} className="rounded-xl border border-white/[.08] bg-white/[.035] px-3 py-2 text-xs text-[#d4d2dc]">{movieTitle(movie)}</span>)}</div></div>}
+          </div>
         </div>
 
         {/* Posts */}
@@ -245,7 +311,7 @@ export default function UserProfile() {
                   <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3 text-xs text-white/40">
                     <button
                       onClick={() => handleLike(post._id)}
-                      className={liked ? "text-[#9c3025]" : "hover:text-white"}
+                      className={liked ? "text-violet-200" : "hover:text-white"}
                     >
                       {liked ? "❤️" : "🤍"} {post.likes?.length || 0}
                     </button>

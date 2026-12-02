@@ -1,12 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const protect = require("../middleware/authMiddleware");
+const protect = require("../middleware/AuthMiddleware");
 const {
   followUser,
   unfollowUser,
   getFollowers,
   getUserProfile,
-} = require("../controller/followController");
+} = require("../controller/Followcontroller");
  
 router.get("/profile/:id", protect, getUserProfile);
 router.post("/follow/:id", protect, followUser);

@@ -1,13 +1,26 @@
 import axios from "axios";
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-console.log(import.meta.env.VITE_TMDB_API_KEY);
 
 export async function getTrendingMovies() {
   const { data } = await axios.get(
     `https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`
   );
 
+  return data;
+}
+
+export async function getPopularMovies(page = 1) {
+  const { data } = await axios.get("https://api.themoviedb.org/3/movie/popular", {
+    params: { api_key: API_KEY, page },
+  });
+  return data;
+}
+
+export async function getMovieDetails(movieId) {
+  const { data } = await axios.get(`https://api.themoviedb.org/3/movie/${movieId}`, {
+    params: { api_key: API_KEY },
+  });
   return data;
 }
 

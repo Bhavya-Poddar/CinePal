@@ -85,25 +85,25 @@ export default function MoviePage() {
 
   if (!movie) {
     return (
-      <div className="flex h-screen items-center justify-center bg-black text-white">
-        Loading...
+      <div className="flex h-screen items-center justify-center gap-3 bg-[#09090d] text-sm text-[#aaa8b8]">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/15 border-t-violet-300" />Loading film details…
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-[#09090d] text-white">
       {/* Backdrop */}
       <img
         src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
         alt={movie.title}
-        className="w-full max-h-[60vh] object-contain"
+        className="h-[38vh] min-h-[260px] max-h-[560px] w-full object-cover object-center opacity-90 sm:h-[52vh]"
       />
 
       {/* Content */}
-      <div className="mx-auto max-w-6xl px-8 py-8">
+      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
         {/* Title */}
-        <h1 className="text-5xl font-bold">{movie.title}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{movie.title}</h1>
 
         {/* Rating */}
         <p className="mt-3 text-gray-400">
@@ -115,7 +115,7 @@ export default function MoviePage() {
           {movie.genres.map((genre) => (
             <span
               key={genre.id}
-              className="rounded-full bg-red-600 px-4 py-1 text-sm"
+              className="rounded-full border border-violet-300/20 bg-violet-300/[.08] px-4 py-1 text-sm text-violet-100"
             >
               {genre.name}
             </span>
@@ -134,7 +134,7 @@ export default function MoviePage() {
               href={`https://www.youtube.com/watch?v=${trailer.key}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg bg-red-600 px-6 py-3 font-semibold transition hover:bg-red-700"
+              className="cp-primary inline-flex items-center px-6 py-3"
             >
               ▶ Watch Trailer
             </a>
@@ -142,10 +142,10 @@ export default function MoviePage() {
 
           <button
             onClick={handleWatchlist}
-            className={`rounded-lg px-6 py-3 font-semibold transition ${
+            className={`rounded-xl border px-6 py-3 font-semibold transition ${
               isSaved
-                ? "bg-green-600 hover:bg-green-700"
-                : "bg-white text-black hover:bg-gray-200"
+                ? "border-emerald-300/20 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/20"
+                : "border-white/15 bg-white/[.05] text-white hover:bg-white/[.09]"
             }`}
           >
             {isSaved ? "In Watchlist" :" Add to Watchlist"}
@@ -163,15 +163,7 @@ export default function MoviePage() {
               key={actor.id}
               className="w-32 flex-shrink-0"
             >
-              <img
-                src={
-                  actor.profile_path
-                    ? `https://image.tmdb.org/t/p/w185${actor.profile_path}`
-                    : "https://placehold.co/185x278?text=No+Image"
-                }
-                alt={actor.name}
-                className="h-44 w-full rounded-xl object-cover"
-              />
+              {actor.profile_path ? <img src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`} alt={actor.name} className="h-44 w-full rounded-xl bg-[#171720] object-cover" /> : <div className="flex h-44 w-full items-center justify-center rounded-xl bg-[#171720] text-xs text-[#777687]">No photo</div>}
 
               <p className="mt-2 text-center text-sm font-semibold">
                 {actor.name}

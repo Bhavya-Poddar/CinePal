@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getAuthItem } from "../utils/authStorage";
 
 // Create axios instance with base URL and auth token
 const API = axios.create({
@@ -7,7 +8,7 @@ const API = axios.create({
 
 // Attach token to every request automatically
 API.interceptors.request.use((req) => {
-  const token = localStorage.getItem("token");
+  const token = getAuthItem("token");
   if (token) req.headers.Authorization = `Bearer ${token}`;
   return req;
 });
@@ -31,7 +32,8 @@ export const unfollowUser = (userId) => API.post(`/users/unfollow/${userId}`);
 export const getFollowers = (userId) => API.get(`/users/followers/${userId}`);
 
 // Notifications
-export const getNotifications = () => API.get("/notifications");
+export const getNotifications = (params = {}) => API.get("/notifications", { params });
 export const getUnreadCount = () => API.get("/notifications/unread-count");
 export const markAllRead = () => API.put("/notifications/mark-all-read");
 export const markRead = (id) => API.put(`/notifications/${id}/read`);
+export const dismissNotification = (id) => API.delete(`/notifications/${id}`);

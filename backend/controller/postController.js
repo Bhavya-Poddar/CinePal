@@ -1,10 +1,11 @@
-const Post = require("../models/Post");
+const Post = require("../models/post");
 const Notification = require("../models/Notification");
+const { createNotification, notifyMentions } = require("../services/notifications");
 
 // GET all posts — newest first
 const getPosts = async (req, res) => {
   try {
-    const posts = await Post.find()
+    const posts = await Post.find({ community: null })
       .populate("user", "name email avatar")
       .populate("comments.user", "name avatar")
       .sort({ createdAt: -1 });
@@ -17,7 +18,7 @@ const getPosts = async (req, res) => {
 // GET trending posts — sorted by likes + comments + recency
 const getTrendingPosts = async (req, res) => {
   try {
-    const posts = await Post.find()
+    const posts = await Post.find({ community: null })
       .populate("user", "name email avatar")
       .populate("comments.user", "name avatar");
 
@@ -47,6 +48,7 @@ const createPost = async (req, res) => {
       rating: rating || null,
     });
     const populated = await post.populate("user", "name email avatar");
+    await notifyMentions({ io: req.app.get("io"), sender: req.user._id, text, targetUrl: `/profile/${req.user._id}`, entityType: "post", entityId: String(post._id) });
     res.status(201).json(populated);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -58,6 +60,7 @@ const editPost = async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.community) return res.status(403).json({ message: "Use the movie community to manage this post" });
     if (post.user.toString() !== req.user._id.toString())
       return res.status(403).json({ message: "Not authorized" });
 
@@ -77,6 +80,7 @@ const deletePost = async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.community) return res.status(403).json({ message: "Use the movie community to manage this post" });
     if (post.user.toString() !== req.user._id.toString())
       return res.status(403).json({ message: "Not authorized" });
 
@@ -92,6 +96,7 @@ const likePost = async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.community) return res.status(403).json({ message: "Use the movie community to react to this post" });
 
     const alreadyLiked = post.likes.includes(req.user._id);
 
@@ -103,12 +108,14 @@ const likePost = async (req, res) => {
       post.likes.push(req.user._id);
       // Create notification if not liking own post
       if (post.user.toString() !== req.user._id.toString()) {
-        await Notification.create({
+        await createNotification({
+          io: req.app.get("io"),
           recipient: post.user,
           sender: req.user._id,
           type: "like",
-          post: post._id,
           message: `${req.user.name} liked your post`,
+          targetUrl: post.community ? `/community/${post.movie?.id}` : `/profile/${post.user}`,
+          entityType: "post", entityId: String(post._id), dedupeKey: `like:${post._id}:${req.user._id}`,
         });
       }
     }
@@ -128,18 +135,22 @@ const addComment = async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.community) return res.status(403).json({ message: "Use the movie community to comment on this post" });
 
     post.comments.push({ user: req.user._id, text: req.body.text });
     await post.save();
+    await notifyMentions({ io: req.app.get("io"), sender: req.user._id, text: req.body.text, targetUrl: `/profile/${post.user}`, entityType: "post", entityId: String(post._id) });
 
     // Notify post owner
     if (post.user.toString() !== req.user._id.toString()) {
-      await Notification.create({
+      await createNotification({
+        io: req.app.get("io"),
         recipient: post.user,
         sender: req.user._id,
         type: "comment",
-        post: post._id,
         message: `${req.user.name} commented on your post`,
+        targetUrl: post.community ? `/community/${post.movie?.id}` : `/profile/${post.user}`,
+        entityType: "post", entityId: String(post._id), dedupeKey: `comment:${post._id}:${req.user._id}`,
       });
     }
 
@@ -157,6 +168,7 @@ const deleteComment = async (req, res) => {
   try {
     const post = await Post.findById(req.params.postId);
     if (!post) return res.status(404).json({ message: "Post not found" });
+    if (post.community) return res.status(403).json({ message: "Use the movie community to manage this comment" });
 
     const comment = post.comments.id(req.params.commentId);
     if (!comment) return res.status(404).json({ message: "Comment not found" });
@@ -181,7 +193,7 @@ const deleteComment = async (req, res) => {
 // GET posts by user
 const getUserPosts = async (req, res) => {
   try {
-    const posts = await Post.find({ user: req.params.userId })
+    const posts = await Post.find({ user: req.params.userId, community: null })
       .populate("user", "name email avatar")
       .populate("comments.user", "name avatar")
       .sort({ createdAt: -1 });

@@ -52,23 +52,23 @@ export default function Watchlist() {
 
   return (
     
-    <div className="min-h-screen bg-black px-10 py-10 text-white">
+      <div className="cp-page">
         <Navbar />
-      <h1 className="mb-8 text-5xl font-bold pt-25">
-         My Watchlist
-      </h1>
+        <main className="cp-shell pb-16 pt-28 sm:pt-32">
+      <p className="cp-eyebrow mb-3">Your personal collection</p>
+      <h1 className="mb-3 text-3xl font-extrabold sm:text-5xl">My watchlist</h1>
+      <p className="mb-9 text-sm text-[#9998a8]">All the stories you’re saving for later.</p>
 
       {movies.length === 0 ? (
-        <p className="text-xl text-gray-400">
-          Your watchlist is empty.
-        </p>
+        <div className="rounded-2xl border border-white/[.07] bg-white/[.025] px-6 py-10 text-center"><p className="text-base font-semibold text-white">Your watchlist is ready for a first pick.</p><p className="mt-2 text-sm text-[#9998a8]">Explore films and save the ones you want to see.</p></div>
       ) : (
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {movies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />
           ))}
         </div>
       )}
+        </main>
     </div>
   );
 }

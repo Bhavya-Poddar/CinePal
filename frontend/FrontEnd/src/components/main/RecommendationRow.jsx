@@ -15,12 +15,10 @@ export default function RecommendationRow({ title, genreId }) {
   }, [genreId]);
 
   return (
-    <section className="mt-10 px-10">
-      <h2 className="mb-6 text-3xl font-bold text-white">
-        {title}
-      </h2>
+    <section className="cp-shell mt-3 pb-8">
+      <h2 className="mb-5 text-xl font-bold text-white md:text-2xl">{title}</h2>
 
-      <div className="flex gap-5 overflow-x-auto hide-scrollbar">
+      <div className="flex gap-4 overflow-x-auto pb-3 hide-scrollbar sm:gap-5">
         {movies.map((movie) => (
           <MovieCard key={movie.id} movie={movie} />
         ))}

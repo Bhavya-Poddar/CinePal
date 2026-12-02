@@ -9,7 +9,8 @@ const AuthButton = ({ children }) => {
         items-center
         justify-center
         gap-4
-        bg-neutral-950
+        rounded-xl
+        bg-[#7660c9]
         px-6
         py-4
         text-xs
@@ -18,7 +19,7 @@ const AuthButton = ({ children }) => {
         text-white
         transition-all
         duration-300
-        hover:bg-neutral-800
+        hover:bg-[#8570d8]
       "
     >
       {children}
