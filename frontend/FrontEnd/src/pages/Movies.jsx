@@ -61,7 +61,7 @@ export default function Movies() {
             movies: movies || [],
           });
         } catch (err) {
-          console.error(err);
+          console.error(`Error loading ${genre} movies`, err);
         }
       }
 
